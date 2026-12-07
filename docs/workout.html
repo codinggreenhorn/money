@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="description" content="A private workout tracker with streaks, accountability, and rewards.">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./css/styles.css">
+  <title>Daymark | Workout accountability</title>
+</head>
+<body>
+  <svg class="icon-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="icon-share" viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5 5 5M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6"/></symbol>
+    <symbol id="icon-settings" viewBox="0 0 24 24"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="m19.4 15 .1.1a1.7 1.7 0 1 1-2.4 2.4l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a1.7 1.7 0 1 1-3.4 0v-.2a1.7 1.7 0 0 0-2.9-1.2l-.1.1a1.7 1.7 0 1 1-2.4-2.4l.1-.1a1.7 1.7 0 0 0-1.2-2.9H4a1.7 1.7 0 1 1 0-3.4h.2a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a1.7 1.7 0 1 1 2.4-2.4l.1.1a1.7 1.7 0 0 0 2.9-1.2V2a1.7 1.7 0 1 1 3.4 0v.2a1.7 1.7 0 0 0 2.9 1.2l.1-.1a1.7 1.7 0 1 1 2.4 2.4l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.2a1.7 1.7 0 1 1 0 3.4h-.2a1.7 1.7 0 0 0-1.2 2.9Z"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  </svg>
+
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="wordmark" href="./index.html" aria-label="Daymark home"><span class="wordmark-mark">D</span><span>daymark</span></a>
+      <div class="topbar-actions">
+        <a class="capsule-link" href="./index.html?capsule" aria-label="Open 扭蛋機 page"><span aria-hidden="true">✦</span><span>扭蛋機</span></a>
+        <span class="streak-badge" id="streak-badge"><span aria-hidden="true">↗</span> <b id="streak-count">0</b> day streak</span>
+        <button class="icon-button" type="button" data-action="share" aria-label="Share summary" title="Share summary"><svg><use href="#icon-share"/></svg></button>
+        <button class="icon-button" type="button" data-action="settings" aria-label="Settings" title="Settings"><svg><use href="#icon-settings"/></svg></button>
+      </div>
+    </header>
+
+    <section class="setup-view" id="setup-view" hidden>
+      <div class="eyebrow">A small promise, kept daily</div>
+      <h1>Make showing up<br><em>the default.</em></h1>
+      <p class="intro-copy">Set your ground rules. Your progress stays on this device.</p>
+      <form class="surface setup-form" id="setup-form">
+        <label>Penalty amount <span class="field-inline"><input name="currency" value="$" maxlength="5" aria-label="Currency symbol"><input name="penaltyAmount" type="number" min="1" max="1000000" value="100" required></span></label>
+        <label>Penalty recipient <span class="field-hint">Optional</span><input name="recipient" maxlength="80" placeholder="Best friend / charity"></label>
+        <label>One-month reward goal<input name="rewardGoal" maxlength="100" value="Treat yourself to a guilt-free reward!" required></label>
+        <label>Monthly freeze passes<select name="monthlyFreezeLimit"><option value="0">0 · strict mode</option><option value="1">1 pass</option><option value="2">2 passes</option></select></label>
+        <button class="button button-primary button-wide" type="submit">Set my rules <span aria-hidden="true">→</span></button>
+      </form>
+      <p class="privacy-note">No account. No server. Just you and your word.</p>
+    </section>
+
+    <div id="dashboard" hidden>
+      <section class="hero-status surface" id="hero-status" aria-live="polite"></section>
+      <div class="danger-banner" id="danger-banner" hidden>
+        <div class="danger-copy"><span class="status-dot"></span><div><strong>Today is your danger day</strong><p>Miss today and a penalty is triggered at midnight.</p></div></div>
+        <div class="countdown-wrap"><span>TIME LEFT</span><b class="numeric" id="countdown">00:00:00</b></div>
+        <button class="button button-freeze" id="freeze-button" type="button" data-action="freeze" hidden><span aria-hidden="true">◇</span> Use Freeze Pass for Today</button>
+      </div>
+
+      <section class="checkin-row">
+        <div><div class="eyebrow">One good thing, today</div><h1>Keep your promise.</h1></div>
+        <button class="button button-workout" id="workout-button" type="button" data-action="workout">I Worked Out Today <span aria-hidden="true">↗</span></button>
+      </section>
+
+      <section class="surface progress-card" aria-labelledby="progress-title">
+        <div class="section-heading"><div><div class="eyebrow">The next milestone</div><h2 id="progress-title">30-day reward</h2></div><span class="progress-number numeric" id="progress-number">0 <small>/ 30</small></span></div>
+        <div class="progress-track" role="progressbar" id="progress-bar" aria-label="Penalty-free days toward reward" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0"><span id="progress-fill"></span></div>
+        <div class="progress-foot"><span id="days-remaining">30 days to go</span><span id="reward-name"></span></div>
+      </section>
+
+      <section class="surface calendar-card" aria-labelledby="calendar-title">
+        <div class="section-heading calendar-heading"><div><div class="eyebrow">Consistency, at a glance</div><h2 id="calendar-title">Your activity</h2></div><button class="text-button" type="button" data-action="toggle-calendar" id="calendar-toggle">Full month <span aria-hidden="true">↗</span></button></div>
+        <div class="calendar-month" id="calendar-month"></div>
+        <div class="calendar-grid" id="calendar-grid" aria-label="Workout activity calendar"></div>
+        <div class="legend"><span><i class="legend-workout"></i>Workout</span><span><i class="legend-rest"></i>Rest</span><span><i class="legend-penalty">$</i>Penalty</span><span><i class="legend-freeze">◇</i>Freeze</span></div>
+      </section>
+
+      <section class="surface jar-card" aria-labelledby="jar-title">
+        <div class="section-heading"><div><div class="eyebrow">Accountability, not shame</div><h2 id="jar-title">Penalty jar</h2></div><div class="jar-total numeric" id="jar-total">$0 <small>owed</small></div></div>
+        <div class="jar-summary"><span id="paid-total">$0 paid</span><span id="penalty-count">0 penalties</span></div>
+        <div id="penalty-list" class="record-list"></div>
+        <div class="rewards-area" id="rewards-area" hidden><div class="subsection-title">Past rewards</div><div id="reward-list" class="record-list"></div></div>
+      </section>
+      <footer class="app-footer"><span>DAYMARK · YOUR DATA STAYS HERE</span><button class="text-button" type="button" data-action="settings">Rules & backup</button></footer>
+    </div>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <dialog class="dialog" id="workout-dialog" aria-labelledby="workout-title">
+    <form id="workout-form" method="dialog">
+      <div class="dialog-top"><div><div class="eyebrow">Today's check-in</div><h2 id="workout-title">What did you do?</h2></div><button class="icon-button" type="button" data-close aria-label="Close">×</button></div>
+      <fieldset><legend>Workout type</legend><div class="chip-row" id="type-chips"></div></fieldset>
+      <fieldset><legend>Duration <span class="field-hint">Optional</span></legend><div class="chip-row" id="duration-chips"></div><label class="compact-field">Custom minutes<input name="customDuration" type="number" min="1" max="1440" inputmode="numeric" placeholder="e.g. 25"></label></fieldset>
+      <label>Short note <span class="field-hint">Optional</span><textarea name="note" maxlength="180" rows="2" placeholder="How did it feel?"></textarea></label>
+      <button class="button button-primary button-wide" type="submit">Save today's workout</button>
+    </form>
+  </dialog>
+
+  <dialog class="dialog settings-dialog" id="settings-dialog" aria-labelledby="settings-title">
+    <form id="settings-form" method="dialog">
+      <div class="dialog-top"><div><div class="eyebrow">Your rules, your call</div><h2 id="settings-title">Settings</h2></div><button class="icon-button" type="button" data-close aria-label="Close">×</button></div>
+      <div class="settings-fields">
+        <label>Penalty amount <span class="field-inline"><input name="currency" maxlength="5" aria-label="Currency symbol"><input name="penaltyAmount" type="number" min="1" max="1000000" required></span></label>
+        <label>Penalty recipient <span class="field-hint">Optional</span><input name="recipient" maxlength="80"></label>
+        <label>One-month reward goal<input name="rewardGoal" maxlength="100" required></label>
+        <label>Monthly freeze passes<select name="monthlyFreezeLimit"><option value="0">0 · strict mode</option><option value="1">1 pass</option><option value="2">2 passes</option></select></label>
+      </div>
+      <button class="button button-primary button-wide" type="submit">Save settings</button>
+      <div class="settings-tools"><div class="subsection-title">Data & tools</div>
+        <div class="tool-row"><button class="button button-secondary" type="button" data-action="export">Export JSON backup</button><button class="button button-secondary" type="button" data-action="import">Import backup</button><input id="import-file" type="file" accept="application/json,.json" hidden></div>
+        <details class="demo-details"><summary>Test / Demo Tools</summary><div class="demo-buttons"><button type="button" data-action="demo-penalty">Simulate Missing 2 Days</button><button type="button" data-action="demo-danger">Simulate Danger Day</button><button type="button" data-action="demo-reward">Simulate 30-Day Reward Unlock</button><button type="button" data-action="restore-real" id="restore-real" hidden>Restore Real Data</button></div><p id="demo-label" hidden>Demo mode is temporary. Real saved data is unchanged.</p></details>
+        <button class="text-button reset-button" id="reset-button" type="button" data-action="reset">Reset all data</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="dialog detail-dialog" id="detail-dialog" aria-labelledby="detail-title">
+    <div class="dialog-top"><div><div class="eyebrow">Day details</div><h2 id="detail-title"></h2></div><button class="icon-button" type="button" data-close aria-label="Close">×</button></div>
+    <div id="detail-content" class="detail-content"></div>
+  </dialog>
+
+  <dialog class="dialog penalty-dialog" id="penalty-dialog" aria-labelledby="penalty-title">
+    <div class="penalty-mark" aria-hidden="true">!</div><div class="eyebrow">Accountability check</div><h2 id="penalty-title">Need to pay $100</h2>
+    <p id="penalty-message"></p><ul id="penalty-dates" class="penalty-dates"></ul>
+    <button class="button button-penalty button-wide" type="button" data-action="acknowledge">Acknowledge &amp; Add to Penalty Jar</button>
+  </dialog>
+
+  <dialog class="dialog reward-dialog" id="reward-dialog" aria-labelledby="reward-title">
+    <div class="reward-spark" aria-hidden="true">✦</div><div class="eyebrow">Thirty days, kept</div><h2 id="reward-title">You earned it.</h2><p class="reward-caption">Your next reward:</p><p class="reward-name" id="unlocked-reward"></p>
+    <button class="button button-primary button-wide" type="button" data-action="claim-reward">Claim Reward &amp; Start Next 30-Day Cycle</button>
+  </dialog>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

@@ -3,8 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f8d8e8">
-  <title>扭蛋機</title>
+  <meta name="theme-color" content="#0f172a">
+  <meta name="description" content="Daymark workout accountability and a capsule-machine surprise page.">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+  <title>Daymark | Workout accountability</title>
+  <script>
+    if (new URLSearchParams(location.search).has("capsule")) {
+      document.documentElement.lang = "zh-HK";
+      document.querySelector('meta[name="theme-color"]').content = "#f8d8e8";
+      document.title = "扭蛋機";
+    } else {
+      location.replace(new URL("./workout.html", location.href).href);
+    }
+  </script>
   <style>
     :root {
       color-scheme: light;
@@ -324,6 +336,22 @@
     /* Tactile machine layout and reveal stage */
     body { min-height: 100svh; overflow: auto; padding: 20px 0; }
     .machine-wrap { width: min(92vw, 430px); padding: 10px 0; }
+    .daymark-link {
+      position: fixed;
+      z-index: 10;
+      top: max(12px, env(safe-area-inset-top));
+      left: max(12px, env(safe-area-inset-left));
+      padding: 9px 13px;
+      border: 1px solid #ffffffb8;
+      border-radius: 999px;
+      background: #fff9;
+      color: #a43b73;
+      font-size: 12px;
+      font-weight: 800;
+      text-decoration: none;
+      box-shadow: 0 4px 12px #74385c24;
+    }
+    .daymark-link:hover { background: #fff; }
     .machine {
       display: flex;
       flex-direction: column;
@@ -506,6 +534,7 @@
   </style>
 </head>
 <body>
+  <a class="daymark-link" href="./workout.html">← Daymark</a>
   <main class="machine-wrap" aria-label="扭蛋機">
     <section class="machine" id="machine" data-state="idle">
       <header class="machine-header">
