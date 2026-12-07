@@ -320,11 +320,198 @@
       .handle-arm, .handle-ball { transition-duration: .01ms; }
       .prize-capsule, .confetti, .prize.show { animation-duration: .01ms !important; }
     }
+
+    /* Tactile machine layout and reveal stage */
+    body { min-height: 100svh; overflow: auto; padding: 20px 0; }
+    .machine-wrap { width: min(92vw, 430px); padding: 10px 0; }
+    .machine {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      min-height: 0;
+      padding: 20px 23px 22px;
+      border-color: #fff;
+      background: linear-gradient(145deg, #ffd3e5, #f49bc1 56%, #dc76a8);
+      box-shadow: 0 28px 65px #76577b42, inset 0 3px 9px #fff9, inset 0 -10px 0 #c95e91, inset 0 0 0 3px #e27da9;
+      transform: none;
+    }
+    .machine::before { z-index: 0; border-color: #ffffff75; box-shadow: inset 0 0 24px #fff4; }
+    .machine > * { z-index: 1; }
+    .machine-header { margin: 0 0 16px; text-align: center; }
+    .machine-header h1 {
+      margin: 0;
+      color: #a83d75;
+      font-size: clamp(25px, 7vw, 31px);
+      font-weight: 900;
+      letter-spacing: .2em;
+      text-shadow: 0 2px #fff9;
+    }
+    .machine-header p { margin: 5px 0 0; color: #8f4b75; font-size: 12px; letter-spacing: .08em; }
+    .dome {
+      flex: none;
+      height: 278px;
+      border-color: #fff;
+      background: radial-gradient(ellipse at 50% 100%, #b7c9df55, transparent 66%), linear-gradient(155deg, #d9f6ffde, #fff8fae8 77%);
+      box-shadow: inset 0 -20px 24px #70668c24, inset 0 8px 18px #fff, 0 7px 0 #d979a6, 0 13px 19px #8d48712a;
+    }
+    .dome::before {
+      content: "";
+      position: absolute;
+      z-index: 2;
+      top: 16px;
+      left: 15%;
+      width: 18%;
+      height: 120px;
+      border-radius: 50%;
+      background: linear-gradient(90deg, #fff9, #fff2 55%, transparent);
+      filter: blur(2px);
+      transform: rotate(15deg);
+      pointer-events: none;
+    }
+    .capsules { inset: 20px 12px 1px; }
+    .capsule { box-shadow: inset -5px -5px 10px #69486130, inset 5px 4px 8px #fff6, 0 8px 12px #6452762c; }
+    .capsule:nth-child(1) { left: 6%; bottom: 7%; transform: rotate(-12deg); }
+    .capsule:nth-child(2) { left: 33%; bottom: 3%; transform: rotate(11deg); }
+    .capsule:nth-child(3) { right: 5%; bottom: 8%; transform: rotate(-9deg); }
+    .capsule:nth-child(4) { left: -1%; bottom: 34%; transform: rotate(14deg); }
+    .capsule:nth-child(5) { left: 27%; bottom: 31%; transform: rotate(-7deg); }
+    .capsule:nth-child(6) { right: 0; bottom: 35%; transform: rotate(8deg); }
+    .capsule:nth-child(7) { left: 12%; bottom: 60%; transform: rotate(-11deg); }
+    .capsule:nth-child(8) { right: 13%; bottom: 62%; transform: rotate(13deg); }
+    .capsule:nth-child(9) { left: 44%; bottom: 76%; transform: rotate(-4deg); }
+    .brand { display: none; }
+    .control-hint { margin: 17px 0 1px; color: #8b4e71; text-align: center; font-size: 13px; font-weight: 700; }
+    .controls { height: 94px; gap: 28px; }
+    .knob-base {
+      display: grid;
+      place-items: center;
+      padding: 0;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+    }
+    .knob-base::before { top: 5px; left: 5px; width: 35px; height: 35px; transition: transform .14s ease; }
+    .knob-base:hover:not(:disabled) { transform: translateY(-3px); filter: drop-shadow(0 5px 7px #ffe66d88); }
+    .knob-base:hover:not(:disabled)::before { transform: scale(1.08); }
+    .knob-base:active:not(:disabled), .knob-base.is-pressed { transform: translateY(3px) scale(.96); box-shadow: 0 2px 0 #bd5686; }
+    .knob-base:disabled, .handle:disabled { cursor: wait; }
+    .knob-base:focus-visible, .handle:focus-visible, .again:focus-visible { outline: 3px solid #715baa; outline-offset: 5px; }
+    .handle { transition: transform .18s ease, filter .18s ease; }
+    .handle:hover:not(:disabled) { transform: translateY(-3px); filter: drop-shadow(0 5px 7px #a83d7540); }
+    .handle-arm { transition: transform .48s cubic-bezier(.2, 1.5, .35, 1); }
+    .handle-ball { transition: transform .38s cubic-bezier(.2, 1.5, .35, 1); }
+    .handle.is-pulled .handle-arm { transform: rotate(370deg); }
+    .handle.is-pulled .handle-ball { transform: translate(10px, 7px); }
+    .dispense-area {
+      position: relative;
+      display: flex;
+      min-height: 124px;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 0;
+    }
+    .slot { flex: none; width: 158px; margin: 0 auto; box-shadow: inset 0 6px 10px #482b505c, 0 4px 0 #ce6696, 0 9px 16px #703f7533; }
+    .tray {
+      position: relative;
+      width: 190px;
+      height: 44px;
+      margin-top: 7px;
+      border: 5px solid #fff;
+      border-top: 0;
+      border-radius: 0 0 28px 28px;
+      background: linear-gradient(180deg, #f1a3c4, #d974a3);
+      box-shadow: inset 0 -7px 9px #a5487733, 0 5px 0 #ca6393;
+    }
+    .tray::after { content: ""; position: absolute; top: 2px; left: 18%; width: 64%; height: 10px; border-radius: 50%; background: #fff5; }
+    .prize-capsule {
+      top: 8px;
+      left: 50%;
+      width: 42px;
+      height: 32px;
+      opacity: 0;
+      transform: translate(-50%, 0) scale(.25);
+    }
+    .prize-capsule.drop { animation: capsule-drop .43s cubic-bezier(.3, .8, .35, 1) both; }
+    .prize-card {
+      display: grid;
+      justify-items: center;
+      gap: 7px;
+      width: 100%;
+      min-height: 145px;
+      margin-top: 5px;
+      padding: 15px 16px 13px;
+      border: 2px solid #fff;
+      border-radius: 23px;
+      background: linear-gradient(145deg, #fffefe, #fff1f7);
+      box-shadow: 0 10px 22px #8e42662e, inset 0 1px 0 #fff;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(10px) scale(.94);
+      visibility: hidden;
+      transition: opacity .25s ease, transform .35s cubic-bezier(.2, 1.25, .4, 1), visibility 0s linear .35s;
+    }
+    .prize-card.show { opacity: 1; transform: translateY(0) scale(1); visibility: visible; transition-delay: 0s; }
+    .prize-tag { padding: 4px 11px; border-radius: 999px; background: #fce0ec; color: #a83d75; font-size: 11px; font-weight: 900; letter-spacing: .09em; }
+    .prize-title { margin: 0; color: #713a61; font-size: 20px; font-weight: 900; line-height: 1.35; }
+    .again {
+      min-height: 38px;
+      padding: 8px 20px;
+      border: 0;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #d95f9a, #b84983);
+      box-shadow: 0 4px 0 #913963, 0 7px 12px #b8498330;
+      color: #fff;
+      cursor: pointer;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      transition: transform .16s ease, box-shadow .16s ease, filter .16s ease;
+    }
+    .again:hover { transform: translateY(-2px); filter: brightness(1.06); box-shadow: 0 6px 0 #913963, 0 9px 16px #b8498340; }
+    .again:active { transform: translateY(2px); box-shadow: 0 2px 0 #913963; }
+    .machine[data-state="spinning"] .capsule { animation: capsule-tumble .55s ease-in-out infinite alternate; }
+    .machine[data-state="spinning"] .capsule:nth-child(even) { animation-delay: -.27s; }
+    @keyframes capsule-tumble {
+      from { transform: translate3d(-4px, -7px, 0) rotate(-18deg); }
+      to { transform: translate3d(5px, 8px, 0) rotate(22deg); }
+    }
+    @keyframes capsule-drop {
+      0% { opacity: 0; transform: translate(-50%, -12px) scale(.35) rotate(-90deg); }
+      18% { opacity: 1; transform: translate(-50%, 5px) scale(1.08) rotate(90deg); }
+      72% { opacity: 1; transform: translate(-50%, 76px) scale(1) rotate(300deg); }
+      88% { opacity: 1; transform: translate(-50%, 67px) scale(1) rotate(350deg); }
+      100% { opacity: 0; transform: translate(-50%, 76px) scale(.65) rotate(390deg); }
+    }
+    .machine[data-state="revealed"] .prize-card { animation: card-pop .42s cubic-bezier(.2, 1.3, .4, 1) both; }
+    @keyframes card-pop {
+      0% { opacity: 0; transform: translateY(12px) scale(.82); }
+      72% { opacity: 1; transform: translateY(-2px) scale(1.035); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @media (max-height: 700px) {
+      body { padding: 8px 0; }
+      .machine-wrap { width: min(86vw, 390px); padding: 4px 0; }
+      .machine { padding: 14px 20px 16px; }
+      .machine-header { margin-bottom: 10px; }
+      .dome { height: 225px; }
+      .control-hint { margin-top: 10px; }
+      .controls { height: 78px; }
+      .dispense-area { min-height: 110px; }
+      .prize-card { min-height: 130px; padding: 10px 14px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .prize-card, .prize-card.show, .machine[data-state="revealed"] .prize-card { animation: none !important; transition-duration: .01ms !important; }
+      .knob-base, .handle, .handle-arm, .handle-ball, .again { transition-duration: .01ms !important; }
+    }
   </style>
 </head>
 <body>
   <main class="machine-wrap" aria-label="扭蛋機">
-    <section class="machine" id="machine">
+    <section class="machine" id="machine" data-state="idle">
+      <header class="machine-header">
+        <h1>扭蛋機</h1>
+        <p>轉動手柄，看看今天的驚喜</p>
+      </header>
       <div class="dome" aria-hidden="true">
         <div class="capsules">
           <i class="capsule"></i><i class="capsule"></i><i class="capsule"></i>
@@ -332,16 +519,23 @@
           <i class="capsule"></i><i class="capsule"></i><i class="capsule"></i>
         </div>
       </div>
-      <div class="brand">扭蛋機</div>
+      <p class="control-hint" id="controlHint">按黃色按鈕或轉動手柄開始</p>
       <div class="controls">
-        <div class="knob-base" aria-hidden="true"></div>
+        <button class="knob-base" id="spinButton" type="button" aria-label="按下黃色按鈕抽獎"></button>
         <button class="handle" id="handle" type="button" aria-label="拉動扭蛋機手柄抽獎">
           <span class="handle-arm"></span><span class="handle-ball"></span>
         </button>
       </div>
-      <div class="slot" aria-hidden="true"></div>
-      <div class="prize-capsule" id="prizeCapsule" aria-hidden="true"></div>
-      <output class="prize" id="prize" aria-live="polite" aria-atomic="true"></output>
+      <section class="dispense-area" aria-label="扭蛋出口及承接盤">
+        <div class="slot" aria-hidden="true"></div>
+        <div class="tray" aria-hidden="true"></div>
+        <div class="prize-capsule" id="prizeCapsule" aria-hidden="true"></div>
+      </section>
+      <section class="prize-card" id="prizeCard" aria-label="抽獎結果" aria-live="polite" aria-atomic="true">
+        <span class="prize-tag">本次獎賞</span>
+        <p class="prize-title" id="prize"></p>
+        <button class="again" id="again" type="button">再抽一次</button>
+      </section>
     </section>
   </main>
   <script>
@@ -351,14 +545,34 @@
       "李寧球鞋",
       "榴槤",
       "睇《魔法師的秘密王國》",
-      "三次券"
+      "三次券",
+      "金粒",
+      "Charles and Keith 手袋",
+      "Viven Westwood 手袋",
+      "Coach 袋",
+      "去一次好月色"
     ];
 
     const machine = document.querySelector("#machine");
     const handle = document.querySelector("#handle");
     const prizeDisplay = document.querySelector("#prize");
+    const prizeCard = document.querySelector("#prizeCard");
     const prizeCapsule = document.querySelector("#prizeCapsule");
-    let isSpinning = false;
+    const spinButton = document.querySelector("#spinButton");
+    const againButton = document.querySelector("#again");
+    const controlHint = document.querySelector("#controlHint");
+    const triggers = [handle, spinButton];
+    let state = "idle";
+
+    function setState(nextState) {
+      state = nextState;
+      machine.dataset.state = nextState;
+      const busy = nextState === "spinning" || nextState === "dropping";
+      triggers.forEach((trigger) => { trigger.disabled = busy || nextState === "revealed"; });
+      controlHint.textContent = nextState === "idle"
+        ? "按黃色按鈕或轉動手柄開始"
+        : nextState === "revealed" ? "獎賞已送達！準備好再試一次嗎？" : "扭蛋正在出發⋯⋯";
+    }
 
     function celebrate() {
       const colors = ["#ff7d9f", "#ffd45e", "#8edbc7", "#a99af5", "#78baff"];
@@ -377,27 +591,45 @@
       }
     }
 
-    handle.addEventListener("click", () => {
-      if (isSpinning) return;
-      isSpinning = true;
-      handle.disabled = true;
-      prizeDisplay.classList.remove("show");
+    function startSpin(event) {
+      if (state !== "idle") return;
+      const trigger = event.currentTarget;
+      if (trigger === spinButton) {
+        spinButton.classList.remove("is-pressed");
+        void spinButton.offsetWidth;
+        spinButton.classList.add("is-pressed");
+        window.setTimeout(() => spinButton.classList.remove("is-pressed"), 260);
+      }
+      setState("spinning");
+      prizeCard.classList.remove("show");
+      prizeDisplay.textContent = "";
       prizeCapsule.classList.remove("drop");
       machine.querySelectorAll(".confetti").forEach((confetti) => confetti.remove());
       handle.classList.add("is-pulled");
       machine.classList.add("is-turning");
 
       window.setTimeout(() => {
+        setState("dropping");
         const winner = prizes[Math.floor(Math.random() * prizes.length)];
-        prizeDisplay.textContent = `恭喜你！抽到${winner}`;
+        prizeDisplay.textContent = winner;
         prizeCapsule.classList.add("drop");
-        prizeDisplay.classList.add("show");
-        celebrate();
         machine.classList.remove("is-turning");
         handle.classList.remove("is-pulled");
-        handle.disabled = false;
-        isSpinning = false;
-      }, 850);
+        window.setTimeout(() => {
+          setState("revealed");
+          prizeCard.classList.add("show");
+          celebrate();
+        }, 410);
+      }, 700);
+    }
+
+    triggers.forEach((trigger) => trigger.addEventListener("click", startSpin));
+    againButton.addEventListener("click", () => {
+      if (state !== "revealed") return;
+      prizeCard.classList.remove("show");
+      prizeCapsule.classList.remove("drop");
+      machine.querySelectorAll(".confetti").forEach((confetti) => confetti.remove());
+      setState("idle");
     });
   </script>
 </body>
