@@ -1,7 +1,7 @@
-const CACHE_NAME = "daymark-shell-v2";
+const CACHE_NAME = "daymark-shell-v7";
 const SHELL_FILES = [
   "./index.html", "./workout.html", "./manifest.json", "./css/styles.css", "./js/app.js",
-  "./js/logic.js", "./js/storage.js", "./js/confetti.js", "./assets/icon.svg"
+  "./js/logic.js", "./js/storage.js", "./js/confetti.js", "./assets/icon.svg", "./assets/Go_2h3VWwAA-4NT.jpg"
 ];
 
 self.addEventListener("install", (event) => {

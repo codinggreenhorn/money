@@ -21,7 +21,7 @@
     <header class="topbar">
       <a class="wordmark" href="./index.html" aria-label="Daymark home"><span class="wordmark-mark">D</span><span>daymark</span></a>
       <div class="topbar-actions">
-        <a class="capsule-link" href="./index.html?capsule" aria-label="Open 扭蛋機 page"><span aria-hidden="true">✦</span><span>扭蛋機</span></a>
+        <a class="capsule-link" id="capsule-link" href="./index.html?capsule" aria-label="Open 扭蛋機 page"><span aria-hidden="true">✦</span><span>扭蛋機</span></a>
         <span class="streak-badge" id="streak-badge"><span aria-hidden="true">↗</span> <b id="streak-count">0</b> day streak</span>
         <button class="icon-button" type="button" data-action="share" aria-label="Share summary" title="Share summary"><svg><use href="#icon-share"/></svg></button>
         <button class="icon-button" type="button" data-action="settings" aria-label="Settings" title="Settings"><svg><use href="#icon-settings"/></svg></button>
@@ -32,12 +32,13 @@
       <div class="eyebrow">A small promise, kept daily</div>
       <h1>Make showing up<br><em>the default.</em></h1>
       <p class="intro-copy">Set your ground rules. Your progress stays on this device.</p>
+      <p class="version-switch-row"><span id="setup-version-label">PRODUCTION VERSION</span><a class="text-button version-link" id="setup-version-link" href="./workout.html?test=1">Open test version</a></p>
       <form class="surface setup-form" id="setup-form">
-        <label>Penalty amount <span class="field-inline"><input name="currency" value="$" maxlength="5" aria-label="Currency symbol"><input name="penaltyAmount" type="number" min="1" max="1000000" value="100" required></span></label>
-        <label>Penalty recipient <span class="field-hint">Optional</span><input name="recipient" maxlength="80" placeholder="Best friend / charity"></label>
-        <label>One-month reward goal<input name="rewardGoal" maxlength="100" value="Treat yourself to a guilt-free reward!" required></label>
-        <label>Monthly freeze passes<select name="monthlyFreezeLimit"><option value="0">0 · strict mode</option><option value="1">1 pass</option><option value="2">2 passes</option></select></label>
-        <button class="button button-primary button-wide" type="submit">Set my rules <span aria-hidden="true">→</span></button>
+        <label>Penalty amount <span class="field-inline"><input name="currency" value="$" maxlength="5" aria-label="Currency symbol" readonly><input name="penaltyAmount" type="number" min="1" max="1000000" value="100" readonly required></span></label>
+        <label>Penalty recipient<input name="recipient" maxlength="80" value="Ricky" readonly></label>
+        <label>One-month reward goal<input name="rewardGoal" maxlength="100" value="扭蛋一下" readonly required></label>
+        <label>Monthly freeze passes<select name="monthlyFreezeLimit" disabled><option value="1" selected>1 pass</option></select></label>
+        <button class="button button-primary button-wide" type="submit">Let's go! <span aria-hidden="true">→</span></button>
       </form>
       <p class="privacy-note">No account. No server. Just you and your word.</p>
     </section>
@@ -51,8 +52,8 @@
       </div>
 
       <section class="checkin-row">
-        <div><div class="eyebrow">One good thing, today</div><h1>Keep your promise.</h1></div>
-        <button class="button button-workout" id="workout-button" type="button" data-action="workout">I Worked Out Today <span aria-hidden="true">↗</span></button>
+        <div><div class="eyebrow">One good thing, today</div><h1>今日運動咗未?</h1></div>
+        <button class="button button-workout" id="workout-button" type="button" data-action="workout">運動咗啦 <span aria-hidden="true">↗</span></button>
       </section>
 
       <section class="surface progress-card" aria-labelledby="progress-title">
@@ -74,7 +75,7 @@
         <div id="penalty-list" class="record-list"></div>
         <div class="rewards-area" id="rewards-area" hidden><div class="subsection-title">Past rewards</div><div id="reward-list" class="record-list"></div></div>
       </section>
-      <footer class="app-footer"><span>DAYMARK · YOUR DATA STAYS HERE</span><button class="text-button" type="button" data-action="settings">Rules & backup</button></footer>
+      <footer class="app-footer"><span id="version-label">DAYMARK · YOUR DATA STAYS HERE</span><a class="text-button version-link" id="version-link" href="./workout.html?test=1">Open test version</a><button class="text-button" type="button" data-action="settings">Rules & backup</button></footer>
     </div>
   </main>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -93,10 +94,10 @@
     <form id="settings-form" method="dialog">
       <div class="dialog-top"><div><div class="eyebrow">Your rules, your call</div><h2 id="settings-title">Settings</h2></div><button class="icon-button" type="button" data-close aria-label="Close">×</button></div>
       <div class="settings-fields">
-        <label>Penalty amount <span class="field-inline"><input name="currency" maxlength="5" aria-label="Currency symbol"><input name="penaltyAmount" type="number" min="1" max="1000000" required></span></label>
-        <label>Penalty recipient <span class="field-hint">Optional</span><input name="recipient" maxlength="80"></label>
-        <label>One-month reward goal<input name="rewardGoal" maxlength="100" required></label>
-        <label>Monthly freeze passes<select name="monthlyFreezeLimit"><option value="0">0 · strict mode</option><option value="1">1 pass</option><option value="2">2 passes</option></select></label>
+        <label>Penalty amount <span class="field-inline"><input name="currency" value="$" maxlength="5" aria-label="Currency symbol" readonly><input name="penaltyAmount" type="number" min="1" max="1000000" value="100" readonly required></span></label>
+        <label>Penalty recipient<input name="recipient" maxlength="80" value="Ricky" readonly></label>
+        <label>One-month reward goal<input name="rewardGoal" maxlength="100" value="扭蛋一下" readonly required></label>
+        <label>Monthly freeze passes<select name="monthlyFreezeLimit" disabled><option value="1" selected>1 pass</option></select></label>
       </div>
       <button class="button button-primary button-wide" type="submit">Save settings</button>
       <div class="settings-tools"><div class="subsection-title">Data & tools</div>

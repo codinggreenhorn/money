@@ -8,6 +8,13 @@ import { celebrate } from "./confetti.js";
 const $ = (selector) => document.querySelector(selector);
 const dialogs = ["workout-dialog", "settings-dialog", "detail-dialog", "penalty-dialog", "reward-dialog"];
 const durationOptions = [15, 30, 45, 60];
+const FIXED_RULES = Object.freeze({
+  penaltyAmount: 100,
+  currency: "$",
+  recipient: "Ricky",
+  rewardGoal: "扭蛋一下",
+  monthlyFreezeLimit: 1
+});
 let state;
 let evaluated;
 let demoMode = false;
@@ -23,6 +30,12 @@ function persist() {
     try { saveState(state); }
     catch (error) { notify(error.message); }
   }
+}
+
+function applyFixedRules(targetState) {
+  if (!targetState) return targetState;
+  targetState.settings = { ...targetState.settings, ...FIXED_RULES };
+  return targetState;
 }
 
 function refresh(today = localDateString()) {
@@ -53,17 +66,18 @@ function render(today = localDateString()) {
 
   const workoutButton = $("#workout-button");
   workoutButton.classList.toggle("is-logged", Boolean(workoutToday));
-  workoutButton.innerHTML = workoutToday ? "Workout Logged ✓ — Edit" : "I Worked Out Today <span aria-hidden=\"true\">↗</span>";
+  workoutButton.innerHTML = workoutToday ? "今日做咗運動，叻叻!" : "I Worked Out Today <span aria-hidden=\"true\">↗</span>";
   $("#danger-banner").hidden = !evaluated.dangerDay;
   const currentMonthPasses = Object.keys(state.freezeDays).filter((date) => date.slice(0, 7) === today.slice(0, 7)).length;
   $("#freeze-button").hidden = !evaluated.dangerDay || currentMonthPasses >= state.settings.monthlyFreezeLimit;
   $("#countdown").textContent = countdownToMidnight();
 
   const progress = getCycleProgress(state, today);
-  const displayedProgress = Math.min(30, progress.penaltyFreeDays);
-  $("#progress-number").innerHTML = `${displayedProgress} <small>/ 30</small>`;
-  $("#progress-fill").style.width = `${displayedProgress / 30 * 100}%`;
+  const displayedProgress = Math.min(progress.totalDays, progress.penaltyFreeDays);
+  $("#progress-number").innerHTML = `${displayedProgress} <small>/ ${progress.totalDays}</small>`;
+  $("#progress-fill").style.width = `${progress.totalDays ? displayedProgress / progress.totalDays * 100 : 0}%`;
   $("#progress-bar").setAttribute("aria-valuenow", String(displayedProgress));
+  $("#progress-bar").setAttribute("aria-valuemax", String(progress.totalDays));
   $("#days-remaining").textContent = progress.remainingDays === 0 ? "Milestone reached" : `${progress.remainingDays} ${progress.remainingDays === 1 ? "day" : "days"} to go`;
   $("#reward-name").textContent = state.settings.rewardGoal;
 
@@ -91,12 +105,12 @@ function renderCalendar(today) {
     const [year, month] = today.split("-").map(Number);
     length = new Date(year, month, 0).getDate();
     $("#calendar-month").textContent = new Date(year, month - 1, 1).toLocaleDateString(undefined, { month: "long", year: "numeric" });
-    $("#calendar-toggle").textContent = "30-day cycle ↑";
+    $("#calendar-toggle").textContent = "Monthly progress ↑";
     weekdayOffset = new Date(year, month - 1, 1).getDay();
   } else {
-    start = state.cycleStartDate;
-    length = 30;
-    $("#calendar-month").textContent = `${formatDate(start)} — 30-day cycle`;
+    start = getCycleProgress(state, today).cycleStartDate;
+    length = new Date(Number(start.slice(0, 4)), Number(start.slice(5, 7)), 0).getDate() - Number(start.slice(8, 10)) + 1;
+    $("#calendar-month").textContent = `${formatDate(start)} — monthly progress`;
     $("#calendar-toggle").textContent = "Full month ↗";
     const [year, month, day] = start.split("-").map(Number);
     weekdayOffset = new Date(year, month - 1, day).getDay();
@@ -361,7 +375,7 @@ document.addEventListener("click", async (event) => {
     case "claim-reward": {
       const reward = state.rewards.find((item) => !item.claimed);
       if (reward) state = claimReward(state, reward.id, today);
-      $("#reward-dialog").close(); refresh(today); notify("New 30-day cycle started."); break;
+      $("#reward-dialog").close(); refresh(today); notify("New monthly cycle started."); break;
     }
     case "export":
       try { downloadBackup(state); notify("JSON backup downloaded."); } catch (error) { notify(error.message); }
@@ -384,22 +398,14 @@ document.addEventListener("click", async (event) => {
 
 $("#setup-form").addEventListener("submit", (event) => {
   event.preventDefault();
-  const data = new FormData(event.currentTarget);
-  state = createInitialState({
-    penaltyAmount: Number(data.get("penaltyAmount")), currency: data.get("currency") || "$",
-    recipient: data.get("recipient"), rewardGoal: data.get("rewardGoal"), monthlyFreezeLimit: Number(data.get("monthlyFreezeLimit"))
-  });
+  state = createInitialState(FIXED_RULES);
   refresh();
 });
 
 $("#settings-form").addEventListener("submit", (event) => {
   event.preventDefault();
   const data = new FormData(event.currentTarget);
-  state.settings = {
-    penaltyAmount: Number(data.get("penaltyAmount")), currency: String(data.get("currency") || "$"),
-    recipient: String(data.get("recipient") || ""), rewardGoal: String(data.get("rewardGoal")),
-    monthlyFreezeLimit: Number(data.get("monthlyFreezeLimit"))
-  };
+  state.settings = { ...state.settings, ...FIXED_RULES };
   $("#settings-dialog").close(); refresh(); notify("Settings saved.");
 });
 
@@ -419,7 +425,7 @@ $("#import-file").addEventListener("change", async (event) => {
     if (demoMode) throw new Error("Restore real data before importing a backup.");
     const imported = parseBackup(await file.text());
     if (!confirm("Import this backup and replace the data currently on this device?")) return;
-    state = imported; demoMode = false; realState = null; saveState(state);
+    state = applyFixedRules(imported); demoMode = false; realState = null; saveState(state);
     $("#settings-dialog").close(); refresh(); notify("Backup restored.");
   } catch (error) { notify(error.message); }
   finally { event.target.value = ""; }
@@ -428,7 +434,7 @@ $("#import-file").addEventListener("change", async (event) => {
 async function shareSummary() {
   const progress = getCycleProgress(state);
   const workoutCount = Object.keys(state.workouts).length;
-  const summary = `Daymark check-in\n${progress.penaltyFreeDays}/30 penalty-free days this cycle\n${workoutCount} workouts logged\n${money(unpaidTotal(state))} in penalties owed\nNext reward: ${state.settings.rewardGoal}`;
+  const summary = `Daymark check-in\n${progress.penaltyFreeDays}/${progress.totalDays} penalty-free days this month\n${workoutCount} workouts logged\n${money(unpaidTotal(state))} in penalties owed\nNext reward: ${state.settings.rewardGoal}`;
   try {
     if (navigator.share) await navigator.share({ title: "My Daymark progress", text: summary });
     else { await navigator.clipboard.writeText(summary); notify("Progress summary copied."); }
@@ -441,6 +447,20 @@ async function shareSummary() {
 }
 
 function start() {
+  const testMode = new URLSearchParams(location.search).has("test");
+  const versionLabel = $("#version-label");
+  const versionLink = $("#version-link");
+  const versionText = testMode ? "DAYMARK · TEST DATA ONLY" : "DAYMARK · YOUR DATA STAYS HERE";
+  const switchHref = testMode ? "./workout.html" : "./workout.html?test=1";
+  const switchText = testMode ? "Open production" : "Open test version";
+  versionLabel.textContent = versionText;
+  versionLink.href = switchHref;
+  versionLink.textContent = switchText;
+  $("#setup-version-label").textContent = testMode ? "TEST VERSION · SEPARATE DATA" : "PRODUCTION VERSION";
+  $("#setup-version-link").href = switchHref;
+  $("#setup-version-link").textContent = switchText;
+  $("#capsule-link").href = testMode ? "./index.html?capsule&test=1" : "./index.html?capsule";
+
   setupChips();
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") return;
@@ -453,7 +473,7 @@ function start() {
   for (const id of ["penalty-dialog", "reward-dialog"]) {
     $(`#${id}`).addEventListener("cancel", (event) => event.preventDefault());
   }
-  try { state = loadState(); }
+  try { state = applyFixedRules(loadState()); }
   catch (error) { notify(error.message); state = null; }
   if (state) refresh();
   else render();

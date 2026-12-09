@@ -30,6 +30,7 @@ export function createInitialState(settings = {}, today = localDateString()) {
       monthlyFreezeLimit: Number(settings.monthlyFreezeLimit ?? 0)
     },
     cycleStartDate: today,
+    progressStartDate: today,
     workouts: {},
     freezeDays: {},
     penalties: [],
@@ -96,12 +97,13 @@ export function evaluateState(state, today = localDateString()) {
   if (latestPenaltyDate) next.cycleStartDate = addLocalDays(latestPenaltyDate, 1);
 
   const progress = getCycleProgress(next, today);
-  const matchingReward = next.rewards.some((reward) => reward.cycleStartDate === next.cycleStartDate);
-  if (progress.penaltyFreeDays >= 30 && !matchingReward) {
+  const rewardProgress = getCompletedMonthProgress(next, today);
+  const matchingReward = rewardProgress && next.rewards.some((reward) => reward.cycleStartDate === rewardProgress.cycleStartDate);
+  if (rewardProgress && rewardProgress.penaltyFreeDays >= rewardProgress.totalDays && !matchingReward) {
     next.rewards.push({
-      id: `reward-${next.cycleStartDate}`,
-      date: progress.endDate,
-      cycleStartDate: next.cycleStartDate,
+      id: `reward-${rewardProgress.cycleStartDate}`,
+      date: rewardProgress.endDate,
+      cycleStartDate: rewardProgress.cycleStartDate,
       rewardName: next.settings.rewardGoal,
       claimed: false
     });
@@ -118,12 +120,37 @@ export function evaluateState(state, today = localDateString()) {
 }
 
 export function getCycleProgress(state, today = localDateString()) {
-  const endDate = state.workouts[today] ? today : addLocalDays(today, -1);
-  let date = state.cycleStartDate;
+  const month = today.slice(0, 7);
+  const monthEnd = lastDayOfMonth(month);
+  const endDate = compareLocalDates(today, monthEnd) < 0 && !state.workouts[today]
+    ? addLocalDays(today, -1)
+    : today;
+  return getMonthProgress(state, month, endDate);
+}
+
+function getCompletedMonthProgress(state, today) {
+  const previousMonth = addLocalDays(`${today.slice(0, 7)}-01`, -1).slice(0, 7);
+  const monthEnd = lastDayOfMonth(previousMonth);
+  const firstTrackedDate = state.progressStartDate || state.cycleStartDate;
+  if (compareLocalDates(firstTrackedDate, monthEnd) > 0) return null;
+  return getMonthProgress(state, previousMonth, monthEnd);
+}
+
+function getMonthProgress(state, month, endDate) {
+  const monthStart = `${month}-01`;
+  const monthEnd = lastDayOfMonth(month);
+  const firstTrackedDate = state.progressStartDate || state.cycleStartDate;
+  const cycleStartDate = firstTrackedDate.slice(0, 7) === month
+    ? firstTrackedDate
+    : monthStart;
+  const startDate = compareLocalDates(firstTrackedDate, monthEnd) > 0 ? monthEnd : cycleStartDate;
+  const totalDays = Math.max(0, daysBetweenInclusive(startDate, monthEnd));
+  const effectiveEndDate = compareLocalDates(endDate, monthEnd) > 0 ? monthEnd : endDate;
+  let date = startDate;
   let penaltyFreeDays = 0;
   const penaltyDates = new Set(state.penalties.map((penalty) => penalty.date));
 
-  while (compareLocalDates(date, endDate) <= 0) {
+  while (compareLocalDates(date, effectiveEndDate) <= 0) {
     if (penaltyDates.has(date)) penaltyFreeDays = 0;
     else penaltyFreeDays += 1;
     date = addLocalDays(date, 1);
@@ -131,9 +158,23 @@ export function getCycleProgress(state, today = localDateString()) {
 
   return {
     penaltyFreeDays,
-    remainingDays: Math.max(0, 30 - penaltyFreeDays),
-    endDate
+    totalDays,
+    remainingDays: Math.max(0, totalDays - penaltyFreeDays),
+    endDate: effectiveEndDate,
+    cycleStartDate: startDate
   };
+}
+
+function lastDayOfMonth(month) {
+  const [year, monthNumber] = month.split("-").map(Number);
+  return localDateString(new Date(year, monthNumber, 0));
+}
+
+function daysBetweenInclusive(start, end) {
+  if (compareLocalDates(start, end) > 0) return 0;
+  let count = 0;
+  for (let date = start; compareLocalDates(date, end) <= 0; date = addLocalDays(date, 1)) count += 1;
+  return count;
 }
 
 export function claimReward(state, rewardId, today = localDateString()) {
@@ -147,4 +188,20 @@ export function claimReward(state, rewardId, today = localDateString()) {
 
 export function unpaidTotal(state) {
   return state.penalties.filter((penalty) => !penalty.paid).reduce((total, penalty) => total + penalty.amount, 0);
+}
+
+export function hasPenaltyThisMonth(state, today = localDateString()) {
+  const month = today.slice(0, 7);
+  return Boolean(state?.penalties?.some((penalty) => penalty.date.slice(0, 7) === month));
+}
+
+export function canUseCapsuleMachine(state, today = localDateString()) {
+  if (!state?.cycleStartDate || !Array.isArray(state.penalties)) return false;
+
+  const currentMonth = today.slice(0, 7);
+  if (state.cycleStartDate.slice(0, 7) >= currentMonth) return false;
+
+  const previousMonth = addLocalDays(`${currentMonth}-01`, -1).slice(0, 7);
+  const previousMonthPenalties = state.penalties.filter((penalty) => penalty.date.slice(0, 7) === previousMonth).length;
+  return previousMonthPenalties < 1;
 }

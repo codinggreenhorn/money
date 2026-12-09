@@ -14,7 +14,9 @@
       document.querySelector('meta[name="theme-color"]').content = "#f8d8e8";
       document.title = "扭蛋機";
     } else {
-      location.replace(new URL("./workout.html", location.href).href);
+       const workoutUrl = new URL("./workout.html", location.href);
+       if (new URLSearchParams(location.search).has("test")) workoutUrl.searchParams.set("test", "1");
+       location.replace(workoutUrl.href);
     }
   </script>
   <style>
@@ -352,6 +354,7 @@
       box-shadow: 0 4px 12px #74385c24;
     }
     .daymark-link:hover { background: #fff; }
+    .version-switch { top: max(56px, calc(env(safe-area-inset-top) + 44px)); }
     .machine {
       display: flex;
       flex-direction: column;
@@ -422,7 +425,7 @@
     .knob-base:hover:not(:disabled) { transform: translateY(-3px); filter: drop-shadow(0 5px 7px #ffe66d88); }
     .knob-base:hover:not(:disabled)::before { transform: scale(1.08); }
     .knob-base:active:not(:disabled), .knob-base.is-pressed { transform: translateY(3px) scale(.96); box-shadow: 0 2px 0 #bd5686; }
-    .knob-base:disabled, .handle:disabled { cursor: wait; }
+    .knob-base:disabled, .handle:disabled { cursor: not-allowed; filter: grayscale(.65); opacity: .58; }
     .knob-base:focus-visible, .handle:focus-visible, .again:focus-visible { outline: 3px solid #715baa; outline-offset: 5px; }
     .handle { transition: transform .18s ease, filter .18s ease; }
     .handle:hover:not(:disabled) { transform: translateY(-3px); filter: drop-shadow(0 5px 7px #a83d7540); }
@@ -534,7 +537,7 @@
   </style>
 </head>
 <body>
-  <a class="daymark-link" href="./workout.html">← Daymark</a>
+  <a class="daymark-link" id="daymark-link" href="./workout.html">← Daymark</a>
   <main class="machine-wrap" aria-label="扭蛋機">
     <section class="machine" id="machine" data-state="idle">
       <header class="machine-header">
@@ -567,7 +570,10 @@
       </section>
     </section>
   </main>
-  <script>
+  <script type="module">
+    import { addLocalDays, canUseCapsuleMachine, evaluateState, localDateString } from "./js/logic.js";
+    import { loadState } from "./js/storage.js";
+
     const prizes = [
       "Kuromi 公仔一個",
       "去一次 via Tokyo 券",
@@ -590,16 +596,53 @@
     const spinButton = document.querySelector("#spinButton");
     const againButton = document.querySelector("#again");
     const controlHint = document.querySelector("#controlHint");
+    const testMode = new URLSearchParams(location.search).has("test");
+    const daymarkLink = document.querySelector("#daymark-link");
+    daymarkLink.href = testMode ? "./workout.html?test=1" : "./workout.html";
+    daymarkLink.textContent = testMode ? "← Daymark · Test" : "← Daymark · Production";
+    const versionLink = document.createElement("a");
+    versionLink.className = "daymark-link version-switch";
+    versionLink.href = testMode ? "./index.html?capsule" : "./index.html?capsule&test=1";
+    versionLink.textContent = testMode ? "Production version" : "Test version";
+    document.body.append(versionLink);
     const triggers = [handle, spinButton];
     let state = "idle";
+
+    function capsuleAccess() {
+      try {
+        const savedState = loadState();
+        if (!savedState) {
+          return { allowed: false, message: "請先完成 Daymark 設定；本月結束後再按紀錄解鎖" };
+        }
+
+        const today = localDateString();
+        const evaluatedState = evaluateState(savedState, today).state;
+        const currentMonth = today.slice(0, 7);
+        if ((savedState.progressStartDate || savedState.cycleStartDate).slice(0, 7) >= currentMonth) {
+          return { allowed: false, message: "本月尚未結束；本月罰則少於 1 次，下月即可扭蛋" };
+        }
+
+        const previousMonth = addLocalDays(`${currentMonth}-01`, -1).slice(0, 7);
+        const previousMonthPenaltyCount = evaluatedState.penalties.filter((penalty) => penalty.date.slice(0, 7) === previousMonth).length;
+        return {
+          allowed: canUseCapsuleMachine(evaluatedState, today),
+          message: previousMonthPenaltyCount > 0
+            ? "上月已有罰則，本月不能扭蛋；待本月結束後再按紀錄判定"
+            : "本月尚未結束；本月罰則少於 1 次，下月即可扭蛋"
+        };
+      } catch {
+        return { allowed: false, message: "無法確認本月紀錄，請返回 Daymark 檢查資料" };
+      }
+    }
 
     function setState(nextState) {
       state = nextState;
       machine.dataset.state = nextState;
       const busy = nextState === "spinning" || nextState === "dropping";
-      triggers.forEach((trigger) => { trigger.disabled = busy || nextState === "revealed"; });
+      const access = capsuleAccess();
+      triggers.forEach((trigger) => { trigger.disabled = busy || nextState === "revealed" || (nextState === "idle" && !access.allowed); });
       controlHint.textContent = nextState === "idle"
-        ? "按黃色按鈕或轉動手柄開始"
+        ? access.allowed ? "按黃色按鈕或轉動手柄開始" : access.message
         : nextState === "revealed" ? "獎賞已送達！準備好再試一次嗎？" : "扭蛋正在出發⋯⋯";
     }
 
@@ -622,6 +665,10 @@
 
     function startSpin(event) {
       if (state !== "idle") return;
+      if (!capsuleAccess().allowed) {
+        setState("idle");
+        return;
+      }
       const trigger = event.currentTarget;
       if (trigger === spinButton) {
         spinButton.classList.remove("is-pressed");
@@ -659,6 +706,14 @@
       prizeCapsule.classList.remove("drop");
       machine.querySelectorAll(".confetti").forEach((confetti) => confetti.remove());
       setState("idle");
+    });
+
+    setState("idle");
+    window.setInterval(() => {
+      if (state === "idle") setState("idle");
+    }, 60_000);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && state === "idle") setState("idle");
     });
   </script>
 </body>
