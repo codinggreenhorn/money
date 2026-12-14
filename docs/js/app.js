@@ -59,8 +59,8 @@ function render(today = localDateString()) {
   const hero = $("#hero-status");
   hero.className = `hero-status surface ${evaluated.dangerDay ? "is-danger" : workoutToday ? "" : "is-rest"}`;
   const heroLabel = workoutToday ? "Checked in today" : evaluated.dangerDay ? "Danger day" : "Rest available";
-  const heroTitle = workoutToday ? "You showed up." : evaluated.dangerDay ? "One day from a penalty." : "You’re in the clear.";
-  const heroText = workoutToday ? "That counts. Your future self says thanks." : evaluated.dangerDay ? "Yesterday was missed. A workout or freeze today keeps your record intact." : "Today is still yours. A rest day is part of the plan.";
+  const heroTitle = workoutToday ? "做咗運動! :) 聽日見!" : evaluated.dangerDay ? "One day from a penalty." : "記得做運動!!";
+  const heroText = workoutToday ? "就快有獎勵了!" : evaluated.dangerDay ? "琴日無做運動 :(" : "Kiss Kiss BB Muah Muah";
   const heroMark = workoutToday ? "✓" : evaluated.dangerDay ? "!" : "~";
   hero.innerHTML = `<div><div class="hero-label">${heroLabel}</div><h2>${heroTitle}</h2><p>${heroText}</p></div><span class="hero-mark" aria-hidden="true">${heroMark}</span>`;
 
