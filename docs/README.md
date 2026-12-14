@@ -4,9 +4,9 @@ Daymark is a mobile-first workout accountability app. It records daily workouts,
 
 ## Run locally
 
-Open `index.html` from a local static web server. The site root routes to the workout app; the header's `扭蛋機` button opens the capsule-machine page. A server is needed for ES modules and the optional service worker; there is no build step or external runtime dependency. For example, from the `docs` folder run `python -m http.server 8000`, then open `http://localhost:8000/`.
+Open the app through a local static web server. A server is needed for ES modules and the optional service worker; there is no build step or external runtime dependency. From the repository root, run `py -m http.server 8000 --directory docs`; alternatively, change into `docs` and run `py -m http.server 8000`. Then open `http://localhost:8000/`.
 
-The normal URL is the **Production** version. Open `http://localhost:8000/workout.html?test=1` for the **Test** version. Test mode uses a separate local-storage key, so its workouts, penalties, and rewards do not change production data. Use the footer link to switch versions; the capsule page keeps the selected mode too.
+The normal URL is the **Production** version. Open `http://localhost:8000/workout.html?test=1` for the **Test** version. Test mode uses a separate local-storage key, so its workouts, penalties, and rewards do not change production data. Use the version link on the setup screen or dashboard footer to switch; the capsule page also provides a version link and keeps the selected mode.
 
 ## Deploy to GitHub Pages
 
