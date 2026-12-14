@@ -448,17 +448,6 @@ async function shareSummary() {
 
 function start() {
   const testMode = new URLSearchParams(location.search).has("test");
-  const versionLabel = $("#version-label");
-  const versionLink = $("#version-link");
-  const versionText = testMode ? "DAYMARK · TEST DATA ONLY" : "DAYMARK · YOUR DATA STAYS HERE";
-  const switchHref = testMode ? "./workout.html" : "./workout.html?test=1";
-  const switchText = testMode ? "Open production" : "Open test version";
-  versionLabel.textContent = versionText;
-  versionLink.href = switchHref;
-  versionLink.textContent = switchText;
-  $("#setup-version-label").textContent = testMode ? "TEST VERSION · SEPARATE DATA" : "PRODUCTION VERSION";
-  $("#setup-version-link").href = switchHref;
-  $("#setup-version-link").textContent = switchText;
   $("#capsule-link").href = testMode ? "./index.html?capsule&test=1" : "./index.html?capsule";
 
   setupChips();

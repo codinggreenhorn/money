@@ -354,7 +354,6 @@
       box-shadow: 0 4px 12px #74385c24;
     }
     .daymark-link:hover { background: #fff; }
-    .version-switch { top: max(56px, calc(env(safe-area-inset-top) + 44px)); }
     .machine {
       display: flex;
       flex-direction: column;
@@ -600,11 +599,6 @@
     const daymarkLink = document.querySelector("#daymark-link");
     daymarkLink.href = testMode ? "./workout.html?test=1" : "./workout.html";
     daymarkLink.textContent = testMode ? "← Daymark · Test" : "← Daymark · Production";
-    const versionLink = document.createElement("a");
-    versionLink.className = "daymark-link version-switch";
-    versionLink.href = testMode ? "./index.html?capsule" : "./index.html?capsule&test=1";
-    versionLink.textContent = testMode ? "Production version" : "Test version";
-    document.body.append(versionLink);
     const triggers = [handle, spinButton];
     let state = "idle";
 
