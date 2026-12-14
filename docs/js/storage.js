@@ -1,4 +1,5 @@
-const STORAGE_KEY = "daymark-workout-state-v1";
+const TEST_MODE = new URLSearchParams(location.search).has("test");
+const STORAGE_KEY = TEST_MODE ? "daymark-workout-state-v1-test" : "daymark-workout-state-v1";
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 function validDate(value) {
@@ -21,6 +22,9 @@ export function validateState(value) {
       !freezeDays || typeof freezeDays !== "object" || Array.isArray(freezeDays) ||
       !Array.isArray(penalties) || !Array.isArray(rewards)) {
     throw new Error("The backup contains invalid or incomplete workout data.");
+  }
+  if (value.progressStartDate !== undefined && !validDate(value.progressStartDate)) {
+    throw new Error("The backup contains an invalid monthly progress start date.");
   }
   for (const [date, workout] of Object.entries(workouts)) {
     if (!validDate(date) || !workout || typeof workout.type !== "string" || typeof workout.note !== "string") {
